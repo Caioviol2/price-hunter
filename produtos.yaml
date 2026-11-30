@@ -1,0 +1,26 @@
+# Lista de produtos acompanhados.
+#
+# Para cada produto:
+#   nome        nome curto e único (aparece nos alertas e na página)
+#   url         endereço da página do produto
+#   preco_alvo  (opcional) avisa quando o preço chegar nesse valor ou abaixo
+#   tipo        (opcional) "auto" (padrão) lê o HTML da página;
+#               "vtex" usa a API de lojas VTEX (URL terminando em /p)
+#
+# Antes de adicionar, teste a URL:
+#   python -m rastreador testar "https://..."
+
+configuracao:
+  intervalo_segundos: 5    # pausa entre requisições ao mesmo site
+  queda_minima_pct: 5      # queda (%) entre duas leituras que gera alerta
+  respeitar_robots: true   # não coleta páginas proibidas no robots.txt do site
+  timeout_segundos: 20
+
+produtos: []
+# Exemplo (apague o "[]" acima e tire o "#" das linhas abaixo):
+#  - nome: Fone de ouvido
+#    url: https://www.exemplo.com.br/fone-de-ouvido/p
+#    preco_alvo: 199.90
+#  - nome: Tênis de corrida
+#    url: https://www.loja-vtex.com.br/tenis-de-corrida/p
+#    tipo: vtex
