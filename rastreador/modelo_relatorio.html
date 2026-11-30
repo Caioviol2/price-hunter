@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rastreador de preços</title>
+<style>
+  :root {
+    --fundo: #f6f7f9; --superficie: #ffffff; --borda: #e3e6eb;
+    --texto: #16191f; --texto-2: #5b6472; --grade: #eceef2;
+    --serie: #2563eb; --referencia: #8a93a3;
+    --bom-fundo: #e6f4ea; --bom-texto: #1e6b34;
+    --alerta-fundo: #fff4e0; --alerta-texto: #8a4b00;
+    --neutro-fundo: #eef0f3; --neutro-texto: #4a5260;
+    --sobe: #b42318; --desce: #1e6b34;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fundo: #0f1115; --superficie: #171a21; --borda: #2a2f3a;
+      --texto: #e8eaee; --texto-2: #9aa3b2; --grade: #232833;
+      --serie: #6ea8ff; --referencia: #7d8696;
+      --bom-fundo: #12301d; --bom-texto: #7fd59a;
+      --alerta-fundo: #3a2a0d; --alerta-texto: #f5c063;
+      --neutro-fundo: #252a34; --neutro-texto: #b5bdca;
+      --sobe: #ff8a7a; --desce: #7fd59a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--fundo); color: var(--texto); line-height: 1.45; }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+  header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  header p { margin: 0; color: var(--texto-2); }
+  .resumo { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0 28px; }
+  .resumo div { background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px;
+                padding: 12px 16px; min-width: 150px; }
+  .resumo b { display: block; font-size: 1.5rem; }
+  .resumo span { color: var(--texto-2); font-size: .85rem; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+  .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px; padding: 18px; }
+  .topo { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .cartao h2 { font-size: 1rem; margin: 0; }
+  .cartao h2 a { color: var(--texto); text-decoration: none; }
+  .cartao h2 a:hover { text-decoration: underline; }
+  .loja { margin: 2px 0 0; color: var(--texto-2); font-size: .8rem; }
+  .selos { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .selo { font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .selo-bom { background: var(--bom-fundo); color: var(--bom-texto); }
+  .selo-alerta { background: var(--alerta-fundo); color: var(--alerta-texto); }
+  .selo-neutro { background: var(--neutro-fundo); color: var(--neutro-texto); }
+  .preco { font-size: 1.9rem; font-weight: 700; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+  .variacao { font-size: .82rem; color: var(--texto-2); }
+  .variacao.desceu { color: var(--desce); }
+  .variacao.subiu { color: var(--sobe); }
+  .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0; }
+  .numeros dt { font-size: .7rem; color: var(--texto-2); }
+  .numeros dd { margin: 0; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .sinais { margin: 0 0 12px; padding: 10px 12px 10px 28px; background: var(--alerta-fundo);
+            color: var(--alerta-texto); border-radius: 8px; font-size: .8rem; }
+  .grafico { position: relative; height: 150px; }
+  .vazio { color: var(--texto-2); font-size: .9rem; }
+  .falhas { margin-top: 28px; background: var(--superficie); border: 1px solid var(--borda);
+            border-radius: 12px; padding: 14px 18px; font-size: .88rem; }
+  .falhas h2 { font-size: 1rem; margin: 0 0 6px; }
+  details { margin-top: 28px; }
+  summary { cursor: pointer; color: var(--texto-2); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .85rem;
+          background: var(--superficie); }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borda); }
+  td { font-variant-numeric: tabular-nums; }
+  footer { margin-top: 36px; color: var(--texto-2); font-size: .8rem; }
+  footer a { color: var(--texto-2); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Rastreador de preços</h1>
+    <p>Última coleta: $atualizado</p>
+  </header>
+
+  <section class="resumo" aria-label="Resumo">
+    <div><b>$total</b><span>produtos acompanhados</span></div>
+    <div><b>$no_alvo</b><span>no preço-alvo</span></div>
+    <div><b>$suspeitos</b><span>com promoção suspeita</span></div>
+  </section>
+
+  <section class="grade">$cartoes</section>
+
+  $falhas
+
+  <details>
+    <summary>Ver como tabela</summary>
+    <table>
+      <thead><tr><th>Produto</th><th>Atual</th><th>Mínimo</th><th>Máximo</th><th>Alvo</th><th>Leituras</th><th>Última leitura</th></tr></thead>
+      <tbody>$tabela</tbody>
+    </table>
+  </details>
+
+  <footer>Gerado automaticamente pelo GitHub Actions. Código em
+    <a href="https://github.com/Caioviol2/price-hunter">github.com/Caioviol2/price-hunter</a>.</footer>
+</main>
+
+<script type="application/json" id="dados">$dados</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
+<script>
+(function () {
+  if (!window.Chart) return;
+  var css = getComputedStyle(document.documentElement);
+  var cor = function (nome) { return css.getPropertyValue(nome).trim(); };
+  var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  var dataCurta = function (iso) {
+    var d = new Date(iso);
+    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " +
+           d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  };
+  var graficos = JSON.parse(document.getElementById("dados").textContent);
+
+  graficos.forEach(function (g) {
+    var canvas = document.getElementById(g.id);
+    if (!canvas) return;
+    var rotulos = g.serie.map(function (p) { return dataCurta(p[0]); });
+    var conjuntos = [{
+      label: "Preço",
+      data: g.serie.map(function (p) { return p[1]; }),
+      borderColor: cor("--serie"),
+      backgroundColor: cor("--serie"),
+      borderWidth: 2,
+      pointRadius: g.serie.length > 40 ? 0 : 2.5,
+      pointHoverRadius: 5,
+      tension: 0
+    }];
+    if (g.alvo) {
+      conjuntos.push({
+        label: "Preço-alvo",
+        data: g.serie.map(function () { return g.alvo; }),
+        borderColor: cor("--referencia"),
+        borderWidth: 1.5,
+        borderDash: [5, 4],
+        pointRadius: 0,
+        pointHoverRadius: 0
+      });
+    }
+    new Chart(canvas, {
+      type: "line",
+      data: { labels: rotulos, datasets: conjuntos },
+      options: {
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": " + brl.format(c.parsed.y); } } }
+        },
+        scales: {
+          x: { ticks: { color: cor("--texto-2"), maxTicksLimit: 4, maxRotation: 0, font: { size: 10 } },
+               grid: { display: false }, border: { color: cor("--grade") } },
+          y: { ticks: { color: cor("--texto-2"), maxTicksLimit: 4, font: { size: 10 },
+                        callback: function (v) { return brl.format(v); } },
+               grid: { color: cor("--grade") }, border: { display: false } }
+        }
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
