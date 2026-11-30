@@ -1,0 +1,28 @@
+[
+  {
+    "productName": "Tênis de corrida",
+    "items": [
+      {
+        "itemId": "1",
+        "name": "38",
+        "sellers": [
+          {"sellerId": "1", "commertialOffer": {"Price": 289.9, "ListPrice": 399.9, "AvailableQuantity": 0}}
+        ]
+      },
+      {
+        "itemId": "2",
+        "name": "40",
+        "sellers": [
+          {"sellerId": "1", "commertialOffer": {"Price": 319.9, "ListPrice": 399.9, "AvailableQuantity": 4}}
+        ]
+      },
+      {
+        "itemId": "3",
+        "name": "42",
+        "sellers": [
+          {"sellerId": "1", "commertialOffer": {"Price": 329.9, "ListPrice": 399.9, "AvailableQuantity": 2}}
+        ]
+      }
+    ]
+  }
+]
